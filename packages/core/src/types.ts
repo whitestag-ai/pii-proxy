@@ -6,6 +6,7 @@ export type FindingType =
   | "UST_ID"
   | "STEUERNUMMER"
   | "PLZ"
+  | "ADRESSE"
   | "URL"
   | "PERSON"
   | "FIRMA"

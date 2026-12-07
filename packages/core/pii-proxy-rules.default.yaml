@@ -8,6 +8,7 @@ detect:
     - ust_id
     - steuernummer
     - plz_de
+    - strasse_de
     - url
     - kreditkarte
     - api_key

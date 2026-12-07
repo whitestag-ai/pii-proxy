@@ -22,4 +22,13 @@ describe("default rules wire up all regex detectors end-to-end", () => {
     expect(types).toContain("KREDITKARTE");
     expect(types).toContain("API_KEY");
   });
+
+  it("erkennt Straße + Hausnummer ueber den Rules-Allowlist-Pfad", () => {
+    const rules = loadDefaultRules();
+    expect(rules.detect.pii).toContain("strasse_de");
+    const found = detectPii("Termin in der Musterstraße 12, 03046 Cottbus", {
+      only: rules.detect.pii as DetectorKey[],
+    });
+    expect(found.map((f) => f.type)).toContain("ADRESSE");
+  });
 });
