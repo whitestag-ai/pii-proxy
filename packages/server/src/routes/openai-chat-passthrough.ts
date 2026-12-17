@@ -6,6 +6,13 @@ import { createOpenaiSseDeanonymizer } from "../streaming/openai-sse-deanonymize
 import { abortSignalOnClientClose } from "./client-abort.js";
 
 const OPENAI_UPSTREAM_DEFAULT = "https://api.openai.com/v1/chat/completions";
+/**
+ * Google Gemini spricht unter diesem Pfad das OpenAI-Chat-Format (Bearer =
+ * Gemini-API-Key). Dieselbe Route mit anderem Ziel deckt Gemini daher ab,
+ * inklusive Streaming. Die native generateContent-API ist NICHT abgedeckt.
+ */
+export const GEMINI_OPENAI_COMPAT_UPSTREAM =
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
 // OpenAI message-content block schemas. We anonymise text content; image_url
 // and other modalities pass through verbatim. Tool-call arguments are
@@ -36,6 +43,10 @@ export interface OpenaiChatPassthroughOptions {
   fetchFn?: typeof fetch;
   upstreamUrl?: string;
   tenantId?: string;
+  /** Route-Pfad; Standard `/openai/v1/chat/completions`. */
+  path?: string;
+  /** Kennung im Audit-Log; Standard `openai-chat-passthrough`. */
+  agent?: string;
 }
 
 type TextRef = { get: () => string; set: (value: string) => void };
@@ -165,9 +176,11 @@ export function registerOpenaiChatPassthroughRoute(
 ): void {
   const fetchFn = opts.fetchFn ?? fetch;
   const upstream = opts.upstreamUrl ?? OPENAI_UPSTREAM_DEFAULT;
+  const routePath = opts.path ?? "/openai/v1/chat/completions";
+  const agentLabel = opts.agent ?? "openai-chat-passthrough";
 
   app.post(
-    "/openai/v1/chat/completions",
+    routePath,
     { config: { noAuth: true } },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const auth = typeof req.headers["authorization"] === "string" ? req.headers["authorization"] : "";
@@ -207,7 +220,7 @@ export function registerOpenaiChatPassthroughRoute(
       const anon = await opts.piiProxy.anonymize({
         text: joined,
         targetLlm: body.model,
-        agent: "openai-chat-passthrough",
+        agent: agentLabel,
         tenantId: opts.tenantId,
         signal: abortSignalOnClientClose(reply),
       });

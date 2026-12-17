@@ -12,8 +12,9 @@ For the cross-repo overview, see [`../../README.md`](../../README.md).
 | POST | `/anonymize` | `X-PII-Proxy-Key` | Pseudonymise text |
 | POST | `/deanonymize` | `X-PII-Proxy-Key` | Restore plaintext from pseudonyms |
 | POST | `/safe-call` | `X-PII-Proxy-Key` | Roundtrip (anon → external → deanon) |
-| POST | `/anthropic/v1/messages` | `X-PII-Proxy-Key` | Streaming passthrough to Claude |
-| POST | `/v1/chat/completions` | `X-PII-Proxy-Key` | Streaming passthrough to OpenAI |
+| POST | `/anthropic/v1/messages` | provider key (`x-api-key` / `Authorization`) | Streaming passthrough to Claude |
+| POST | `/openai/v1/chat/completions` | provider key (`Authorization`) | Streaming passthrough to OpenAI |
+| POST | `/gemini/v1/chat/completions` | Gemini API key (`Authorization: Bearer`) | Streaming passthrough to Gemini via its OpenAI-compatible endpoint (native `generateContent` is not covered) |
 
 ## Prerequisites
 

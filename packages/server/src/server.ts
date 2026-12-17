@@ -6,7 +6,10 @@ import { registerAnonymizeRoute } from "./routes/anonymize.js";
 import { registerDeanonymizeRoute } from "./routes/deanonymize.js";
 import { registerSafeCallRoute } from "./routes/safe-call.js";
 import { registerAnthropicPassthroughRoute } from "./routes/anthropic-passthrough.js";
-import { registerOpenaiChatPassthroughRoute } from "./routes/openai-chat-passthrough.js";
+import {
+  registerOpenaiChatPassthroughRoute,
+  GEMINI_OPENAI_COMPAT_UPSTREAM,
+} from "./routes/openai-chat-passthrough.js";
 
 export interface BuildServerOptions {
   sharedKey: string;
@@ -25,6 +28,13 @@ export async function buildServer(opts: BuildServerOptions): Promise<FastifyInst
   registerSafeCallRoute(app, { dpo: opts.dpo, fetchFn: opts.fetchFn });
   registerAnthropicPassthroughRoute(app, { piiProxy: opts.dpo, fetchFn: opts.fetchFn });
   registerOpenaiChatPassthroughRoute(app, { piiProxy: opts.dpo, fetchFn: opts.fetchFn });
+  registerOpenaiChatPassthroughRoute(app, {
+    piiProxy: opts.dpo,
+    fetchFn: opts.fetchFn,
+    path: "/gemini/v1/chat/completions",
+    upstreamUrl: GEMINI_OPENAI_COMPAT_UPSTREAM,
+    agent: "gemini-chat-passthrough",
+  });
   await app.ready();
   return app;
 }
