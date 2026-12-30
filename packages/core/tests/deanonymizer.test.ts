@@ -25,6 +25,18 @@ describe("deanonymizeText", () => {
     expect(deanonymizeText("Kein Pseudonym hier.", [])).toBe("Kein Pseudonym hier.");
   });
 
+  it("behandelt $-Muster im Klartext woertlich, nicht als Replace-Muster", () => {
+    // Secret-/Passwort-Werte koennen $&, $', $` oder $$ enthalten. Als
+    // String-Ersatz wuerde String.replace sie expandieren und den
+    // wiederhergestellten Text zerstoeren.
+    const mappings: MappingEntry[] = [
+      { pseudonym: "[API_KEY_A]", plaintext: "p$&ss$'word$$x$`y", type: "API_KEY" },
+    ];
+    expect(deanonymizeText("vor [API_KEY_A] nach", mappings)).toBe(
+      "vor p$&ss$'word$$x$`y nach",
+    );
+  });
+
   it("escaped reguläre Zeichen in Pseudonymen", () => {
     const mappings: MappingEntry[] = [
       { pseudonym: "[FIRMA_A]", plaintext: "WHITESTAG GmbH", type: "FIRMA" },

@@ -1,6 +1,8 @@
 export function renderBodyTemplate<T>(template: T, vars: { prompt: string }): T {
   if (typeof template === "string") {
-    return template.replaceAll("{{prompt}}", vars.prompt) as unknown as T;
+    // Replacer function: a prompt containing $&, $', $$, ... must be
+    // inserted literally, not expanded as a replacement pattern.
+    return template.replaceAll("{{prompt}}", () => vars.prompt) as unknown as T;
   }
   if (Array.isArray(template)) {
     return template.map((v) => renderBodyTemplate(v, vars)) as unknown as T;

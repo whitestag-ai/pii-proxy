@@ -8,6 +8,14 @@ describe("renderBodyTemplate", () => {
     expect(out).toEqual({ model: "gpt", messages: [{ role: "user", content: "say: hello" }] });
   });
 
+  it("inserts $-patterns in the prompt literally", () => {
+    const out = renderBodyTemplate(
+      { content: "say: {{prompt}}!" },
+      { prompt: "cost $& and $' and $$" },
+    );
+    expect(out).toEqual({ content: "say: cost $& and $' and $$!" });
+  });
+
   it("leaves non-string values untouched", () => {
     const tpl = { temperature: 0.5, streaming: false, n: null };
     const out = renderBodyTemplate(tpl, { prompt: "x" });
