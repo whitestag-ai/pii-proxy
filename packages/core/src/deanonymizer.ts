@@ -8,7 +8,9 @@ export function deanonymizeText(text: string, mappings: MappingEntry[]): string 
   const sorted = [...mappings].sort((a, b) => b.pseudonym.length - a.pseudonym.length);
   let out = text;
   for (const m of sorted) {
-    out = out.replace(new RegExp(escapeRegex(m.pseudonym), "g"), m.plaintext);
+    // Replacer-Funktion statt String: Klartext darf $-Muster ($&, $', $$, ...)
+    // enthalten, die String.replace sonst als Ersatzmuster expandieren wuerde.
+    out = out.replace(new RegExp(escapeRegex(m.pseudonym), "g"), () => m.plaintext);
   }
   return out;
 }
